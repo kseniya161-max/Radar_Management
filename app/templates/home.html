@@ -141,12 +141,12 @@ form.addEventListener("submit", async function(event) {
         }
 
 
-        const response = await fetch(
-            `/companies/sync/${encodeURIComponent(okved)}/?${params.toString()}`,
-            {
-                method: "POST"
-            }
-        );
+        const response = await fetchWithAuth(
+    `/companies/sync/${encodeURIComponent(okved)}/?${params.toString()}`,
+    {
+        method: "POST"
+    }
+);
 
 
         const data = await response.json();

@@ -20,8 +20,8 @@ from app.web.routes import router_web
 
 print("LOADED MAIN !")
 app = FastAPI(
-    title="Тест",
-    description="KSENIA TEST 16.10",
+    title="26.12",
+    description="23.10",
     version="0.1.0",
 )
 
