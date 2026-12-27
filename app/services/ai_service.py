@@ -127,7 +127,7 @@ async def score_company(company: Company) -> dict:
 
 async def score_all_companies(db: AsyncSession):
     repo = CompanyRepository(db)
-    companies = await repo.get_all_companies()
+    companies = await repo.get_companies_for_scoring()
 
     results = []
     for company in companies:

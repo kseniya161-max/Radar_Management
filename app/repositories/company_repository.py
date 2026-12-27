@@ -105,7 +105,12 @@ class CompanyRepository:
         }
 
     async def get_all_companies(self) -> list[Company]:
+        result = await self.session.execute(
+            select(Company).where(Company.is_deleted == False)
+        )
+        return result.scalars().all()
 
+    async def get_companies_for_scoring(self) -> list[Company]:
         result = await self.session.execute(
             select(Company).where(Company.is_deleted == False,
         or_(Company.ai_priority.is_(None),
