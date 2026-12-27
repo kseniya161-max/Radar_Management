@@ -11,6 +11,7 @@ from app.exceptions.ai import AiAPIError
 from app.models.company import Company
 from app.repositories.company_repository import CompanyRepository
 from app.services.company_service import growth_calc
+import time
 
 
 def build_company_prompt(company: Company) -> str:
@@ -126,6 +127,7 @@ async def score_company(company: Company) -> dict:
 
 
 async def score_all_companies(db: AsyncSession):
+    start_time = time.perf_counter()
     repo = CompanyRepository(db)
     companies = await repo.get_companies_for_scoring()
 
@@ -158,6 +160,13 @@ async def score_all_companies(db: AsyncSession):
             processed_since_commit = 0
     if processed_since_commit > 0:
         await db.commit()
+
+    total_time = time.perf_counter() -  start_time
+    logger.info('AI scoring finished: %s companies, %s processed, %.2f seconds',
+    len(companies),
+    len(results),
+    total_time)
+
     return {
         "total": len(companies),
         "processed": len(results),
