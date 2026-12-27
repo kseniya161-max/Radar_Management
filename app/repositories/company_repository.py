@@ -1,4 +1,4 @@
-from sqlalchemy import select, func, case, update
+from sqlalchemy import select, func, case, update, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.company import Company, Progress
@@ -107,8 +107,12 @@ class CompanyRepository:
     async def get_all_companies(self) -> list[Company]:
 
         result = await self.session.execute(
-            select(Company).where(Company.is_deleted == False)
-        )
+            select(Company).where(Company.is_deleted == False,
+        or_(Company.ai_priority.is_(None),
+            Company.ai_risk.is_(None),
+            Company.ai_priority < 1,
+            Company.ai_priority > 100,
+            Company.ai_risk.notin_(['low','medium','high']),)))
         return result.scalars().all()
 
     async def has_ai_ranked(self) -> bool:
