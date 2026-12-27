@@ -130,6 +130,7 @@ async def score_all_companies(db: AsyncSession):
     companies = await repo.get_companies_for_scoring()
 
     results = []
+    processed_since_commit = 0
     for company in companies:
         try:
             result = await score_company(company)
@@ -150,9 +151,13 @@ async def score_all_companies(db: AsyncSession):
         except AiAPIError as e:
             logger.error("Error scoring company %s: %s", company.inn, e)
             continue
+        processed_since_commit += 1
 
-    await db.commit()
-
+        if processed_since_commit == 5:
+            await db.commit()
+            processed_since_commit = 0
+    if processed_since_commit > 0:
+        await db.commit()
     return {
         "total": len(companies),
         "processed": len(results),
